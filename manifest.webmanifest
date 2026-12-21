@@ -1,0 +1,12 @@
+{
+  "name": "MEU CAPITAL — Finanças inteligentes",
+  "short_name": "MEU CAPITAL",
+  "description": "Finanças inteligentes. Conecte-se aos seus objetivos.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#17243a",
+  "icons": [{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
