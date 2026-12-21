@@ -50,9 +50,33 @@ body[data-theme="dark"] .brand small,body[data-theme="dark"] .navlabel{color:#d7
 .auth-card form>label{color:#526557!important}
 .auth-card input[type=checkbox]{accent-color:#2f5b40;width:19px;height:19px}
 @media(max-width:520px){.auth-shell{padding:14px 10px}.auth-card{border-radius:28px;padding:25px 20px}.auth-card>div[style*="font-weight:850"]{font-size:23px!important;margin-bottom:23px!important}.auth-card h1{font-size:32px}.auth-sub{font-size:15px}}
+
+/* Login inspirado na referência enviada */
+.auth-shell{display:none;min-height:100vh;align-items:center;justify-content:center;flex-direction:column;padding:0 0 36px;background:#f3f5f1}
+.auth-shell.show{display:flex}
+.auth-header{height:86px;width:100%;background:#fff;border-bottom:1px solid #e4e9e3;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,4vw,42px);margin-bottom:auto}
+.auth-header-brand{font-size:clamp(21px,3vw,28px);font-weight:850;letter-spacing:-1px;color:#2f5b40}
+.auth-header-action{border:0;border-radius:999px;background:#2f5b40;color:white;padding:15px 28px;font-size:16px;font-weight:650;cursor:pointer}
+.auth-card{width:min(770px,calc(100% - 32px));margin:clamp(42px,8vh,90px) auto;background:#fff;border:0;border-radius:34px;padding:clamp(25px,5vw,46px);box-shadow:0 8px 25px #193b2410;text-align:left}
+.auth-card>div[style*="font-weight:850"]{display:none}
+.auth-card #authLogin h1{font:700 clamp(30px,5vw,40px)/1.15 Inter,ui-sans-serif,system-ui,sans-serif;color:#17291e;margin:0 0 38px}
+.auth-google{width:100%;min-height:60px;border:2px solid #e0e2e4;border-radius:999px;background:#fff;color:#3f4541;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:20px;cursor:pointer}
+.google-g{font-size:24px;font-weight:900;background:conic-gradient(from -45deg,#4285f4 0 25%,#34a853 0 50%,#fbbc05 0 75%,#ea4335 0);background-clip:text;-webkit-background-clip:text;color:transparent}
+.auth-terms{text-align:center;color:#657267;font-size:14px;margin:18px 0 34px}
+.auth-divider{display:flex;align-items:center;gap:18px;color:#657267;margin:0 0 30px;font-size:16px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;background:#dce4da;flex:1}
+.auth-password-label{display:flex;align-items:center;justify-content:space-between}
+.auth-password-label .auth-link{padding:0}
+.auth-showpass{display:flex;gap:9px;align-items:center;color:#657267;font-size:14px;margin:4px 0 20px}
+.auth-showpass input{width:18px;height:18px;accent-color:#2f5b40}
+.auth-switch{text-align:center;color:#657267;margin:25px 0 0;font-size:16px}
+.auth-switch .auth-link{font-size:16px;padding:0}
+.auth-header-action:hover,.auth-primary:hover{filter:brightness(.94)}
+@media(max-width:520px){.auth-header{height:76px;padding:0 18px}.auth-header-action{padding:13px 22px;font-size:15px}.auth-card{width:calc(100% - 28px);margin:clamp(34px,7vh,70px) auto;border-radius:30px;padding:26px 20px}.auth-card #authLogin h1{margin-bottom:32px}.auth-terms{font-size:13px}.auth-divider{margin-bottom:25px}}
 </style></head><body>
 
 <div class="auth-shell show" id="authShell">
+  <header class="auth-header"><div class="auth-header-brand">MEU CAPITAL</div><button type="button" class="auth-header-action" id="authHeaderAction" onclick="showAuth('register')">Criar conta</button></header>
   <div class="auth-card">
     <button class="auth-back" id="authBack" type="button" onclick="showAuth(&quot;welcome&quot;)" style="visibility:hidden">Voltar</button>
     <div class="auth-logo">MC</div>
@@ -66,15 +90,16 @@ body[data-theme="dark"] .brand small,body[data-theme="dark"] .navlabel{color:#d7
       <button class="auth-link" id="welcomeDemo" type="button" onclick="openDemo()">Acessar demonstração</button>
     </div>
     <form id="authLogin" style="display:none;text-align:left">
-      <h1 style="text-align:center">Entre na sua conta</h1>
-      <p class="auth-sub" style="text-align:center">Acesse seu espaço financeiro.</p>
-      <div class="auth-error" id="loginNotice">O acesso por conta ainda precisa ser conectado a um serviço seguro de autenticação.</div><button class="auth-link" id="resendConfirmation" type="button" style="display:none">Reenviar e-mail de confirmação</button>
-      <div class="field"><label for="loginEmail">Seu e-mail</label><input id="loginEmail" type="email" placeholder="voce@email.com" autocomplete="email" required></div>
-      <div class="field"><label for="loginPassword">Senha</label><input id="loginPassword" type="password" placeholder="Sua senha" autocomplete="current-password" required></div>
-      <label style="display:flex;gap:8px;align-items:center;color:#8a3657;font-weight:650"><input type="checkbox" onchange="toggleAuthPassword('loginPassword',this.checked)"> Mostrar senha</label>
+      <h1>Entrar</h1>
+      <button class="auth-google" id="googleLogin" type="button"><span class="google-g">G</span>Fazer login com o Google</button>
+      <p class="auth-terms">Ao continuar, você aceita os Termos e a Privacidade.</p>
+      <div class="auth-divider"><span>ou</span></div>
+      <div class="auth-error" id="loginNotice"></div><button class="auth-link" id="resendConfirmation" type="button" style="display:none">Reenviar e-mail de confirmação</button>
+      <div class="field"><label for="loginEmail">E-mail</label><input id="loginEmail" type="email" placeholder="Seu e-mail" autocomplete="email" required></div>
+      <div class="field"><div class="auth-password-label"><label for="loginPassword">Senha</label><button class="auth-link" type="button" onclick="showAuth('recovery')">Esqueci minha senha</button></div><input id="loginPassword" type="password" placeholder="Sua senha" autocomplete="current-password" required></div>
+      <label class="auth-showpass"><input type="checkbox" onchange="toggleAuthPassword('loginPassword',this.checked)"> Mostrar senha</label>
       <button class="auth-primary" type="submit">Entrar</button>
-      <button class="auth-secondary" type="button" onclick="showAuth('register')">Ainda não tenho conta · Criar conta</button>
-      <button class="auth-link" type="button" onclick="showAuth('recovery')">Esqueci minha senha</button>
+      <p class="auth-switch">Não tem conta? <button class="auth-link" type="button" onclick="showAuth('register')">Criar conta</button></p>
     </form>
     <form id="authRegister" style="display:none;text-align:left">
       <h1 style="text-align:center">Crie sua conta</h1>
@@ -167,6 +192,7 @@ function showAuth(which){['authWelcome','authLogin','authRegister','authRecovery
 function toggleAuthPassword(id,show){$(id).type=show?'text':'password'}
 function openDemo(){$('authShell').classList.remove('show');$('capitalApp').style.display='grid';render()}
 document.getElementById('welcomeLogin').addEventListener('click',()=>showAuth('login'));document.getElementById('welcomeRegister').addEventListener('click',()=>showAuth('register'));document.getElementById('welcomeDemo').addEventListener('click',openDemo);$('authBack').addEventListener('click',()=>showAuth('welcome'));$('authLogin').addEventListener('submit',async e=>{e.preventDefault();if(!sbClient){$('loginNotice').style.display='block';$('loginNotice').textContent='Serviço de autenticação indisponível. Atualize a página.';return}const btn=$('authLogin').querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Entrando...';const {data,error}=await sbClient.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});btn.disabled=false;btn.textContent='Entrar';if(error){$('loginNotice').style.display='block';$('loginNotice').textContent='Não foi possível entrar: '+error.message;$('resendConfirmation').style.display=/email not confirmed/i.test(error.message)?'inline-block':'none';return}$('resendConfirmation').style.display='none';enterCapital(data.user)});
+$('googleLogin').addEventListener('click',async()=>{const btn=$('googleLogin');if(!sbClient){$('loginNotice').style.display='block';$('loginNotice').textContent='Serviço de autenticação indisponível. Atualize a página.';return}btn.disabled=true;btn.textContent='Conectando ao Google...';const {error}=await sbClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:AUTH_REDIRECT_URL}});if(error){btn.disabled=false;btn.innerHTML='<span class="google-g">G</span>Fazer login com o Google';$('loginNotice').style.display='block';$('loginNotice').textContent='Login Google indisponível: '+error.message}});
 $('resendConfirmation').addEventListener('click',async()=>{const email=$('loginEmail').value.trim();const btn=$('resendConfirmation');if(!email){$('loginNotice').textContent='Informe seu e-mail primeiro.';return}btn.disabled=true;btn.textContent='Enviando...';const {error}=await sbClient.auth.resend({type:'signup',email,options:{emailRedirectTo:AUTH_REDIRECT_URL}});btn.disabled=false;btn.textContent='Reenviar e-mail de confirmação';$('loginNotice').textContent=error?'Não foi possível reenviar: '+error.message:'Solicitação enviada. Confira sua caixa de entrada e a pasta de spam para confirmar seu e-mail.';});
 $('authRegister').addEventListener('submit',async e=>{e.preventDefault();if(!sbClient){$('registerNotice').style.display='block';$('registerNotice').textContent='Serviço de autenticação indisponível. Atualize a página.';return}const btn=$('authRegister').querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Criando conta...';const email=$('registerEmail').value.trim();const {data,error}=await sbClient.auth.signUp({email,password:$('registerPassword').value,options:{data:{full_name:$('registerName').value.trim(),phone:$('registerPhone').value.trim()},emailRedirectTo:AUTH_REDIRECT_URL}});btn.disabled=false;btn.textContent='Criar minha conta';if(error){$('registerNotice').style.display='block';const msg=(error.message||'').toLowerCase();$('registerNotice').textContent=/rate limit|too many|email rate/i.test(msg)?'O serviço de e-mail atingiu o limite temporário de envios. Aguarde um pouco antes de tentar novamente. Evite clicar várias vezes. Se continuar, será necessário configurar SMTP próprio ou ajustar o limite de e-mails no Supabase.':'Não foi possível criar a conta: '+error.message;return}if(data.session){enterCapital(data.user)}else{$('registerNotice').style.display='block';$('registerNotice').textContent='Cadastro iniciado! Verifique seu e-mail para confirmar a conta e depois entre no MEU CAPITAL.'}});
 $('authRecovery').addEventListener('submit',async e=>{e.preventDefault();if(!sbClient){alert('Serviço de autenticação indisponível. Atualize a página.');return}const notice=$('authRecovery').querySelector('.auth-error');if(passwordRecoveryMode){const password=$('recoveryNewPassword').value;if(password.length<8){notice.style.display='block';notice.textContent='A senha precisa ter pelo menos 8 caracteres.';return}const {error}=await sbClient.auth.updateUser({password});notice.style.display='block';notice.textContent=error?'Não foi possível atualizar: '+error.message:'Senha atualizada com sucesso! Agora entre com sua nova senha.';if(!error){passwordRecoveryMode=false;showAuth('login')}return}const email=$('recoveryEmail').value.trim();const {error}=await sbClient.auth.resetPasswordForEmail(email,{redirectTo:AUTH_REDIRECT_URL});notice.style.display='block';notice.textContent=error?'Não foi possível enviar: '+error.message:'Se esse e-mail estiver cadastrado, você receberá as instruções para redefinir sua senha.'});
