@@ -22,8 +22,76 @@ body[data-theme="dark"] .sidebar{background:linear-gradient(165deg,#101722,#202b
 body[data-theme="dark"] .nav button{color:#dce3ec}
 body[data-theme="dark"] .nav button:hover,body[data-theme="dark"] .nav button.active{background:#ffffff16;color:#fff}
 body[data-theme="dark"] .brand small,body[data-theme="dark"] .navlabel{color:#d7b66d}
+
+/* Telas de acesso MEU CAPITAL */
+.auth-shell{min-height:100vh;display:none;align-items:center;justify-content:center;padding:28px 16px;background:radial-gradient(circle at 85% 10%,#f8dce8,transparent 38%),linear-gradient(145deg,#fff9fb,#f6eaf0)}
+.auth-shell.show{display:flex}
+.auth-card{width:min(560px,100%);background:#fff;border:1px solid #ead7e0;border-radius:30px;padding:clamp(24px,5vw,42px);box-shadow:0 18px 60px #5c153012;text-align:center}
+.auth-logo{display:inline-grid;place-items:center;width:76px;height:76px;border-radius:24px;background:linear-gradient(145deg,#650d32,#a51c58);color:#fff;font:800 36px Georgia;margin:10px auto 18px;box-shadow:0 10px 25px #650d3230}
+.auth-card h1{font:clamp(34px,7vw,46px) Georgia;color:#4a2c3d;margin:10px 0}
+.auth-sub{color:#8b7581;font-size:15px;margin:0 auto 28px;max-width:440px}
+.auth-card .field{text-align:left;margin-bottom:17px}
+.auth-card .field label{font-size:14px;color:#765d6b}
+.auth-card .field input{font-size:16px;padding:16px;border:1.5px solid #e4d0da;border-radius:15px;background:#fffcfd;min-height:58px}
+.auth-primary,.auth-secondary{width:100%;padding:17px 14px;border:0;border-radius:15px;font-weight:750;font-size:16px;margin-top:12px}
+.auth-primary{background:#781d48;color:#fff}
+.auth-secondary{background:#f7eef2;color:#75475d}
+.auth-back{display:block;margin:0 auto 8px auto;background:none;border:0;color:#91415f;font-weight:750}
+.auth-note{margin:26px 0 0;color:#a18c97;font-size:12px}
+.auth-link{background:none;border:0;color:#8a3657;font-weight:750;padding:8px}
+.auth-demo{font-size:12px;color:#806b77;margin-top:18px}
+.auth-error{display:none;background:#fff4e8;color:#80551b;border:1px solid #f1dfbf;padding:12px;border-radius:12px;text-align:left;font-size:13px;margin:14px 0}
+@media(max-width:520px){.auth-shell{padding:18px 12px}.auth-card{border-radius:25px;padding:24px 20px}.auth-logo{width:68px;height:68px}}
 </style></head><body>
-<div class="app"><aside class="sidebar" id="sidebar"><div class="brand"><div class="brandmark">MC</div><div><b>MEU CAPITAL</b><small>FINANÇAS INTELIGENTES</small></div></div><div class="navlabel">PAINEL</div><nav class="nav" id="nav">
+
+<div class="auth-shell show" id="authShell">
+  <div class="auth-card">
+    <button class="auth-back" id="authBack" style="visibility:hidden">Voltar</button>
+    <div class="auth-logo">MC</div>
+    <div style="font-weight:850;letter-spacing:1.4px;color:#781d48">MEU CAPITAL</div>
+    <div id="authWelcome">
+      <h1>Seu dinheiro, suas escolhas.</h1>
+      <p class="auth-sub">Organize suas finanças e acompanhe seus objetivos em um só lugar.</p>
+      <button class="auth-primary" onclick="showAuth('login')">Entrar</button>
+      <button class="auth-secondary" onclick="showAuth('register')">Criar conta grátis</button>
+      <p class="auth-demo">Conheça o painel antes de configurar o acesso.</p>
+      <button class="auth-link" onclick="openDemo()">Acessar demonstração</button>
+    </div>
+    <form id="authLogin" style="display:none;text-align:left">
+      <h1 style="text-align:center">Entre na sua conta</h1>
+      <p class="auth-sub" style="text-align:center">Acesse seu espaço financeiro.</p>
+      <div class="auth-error" id="loginNotice">O acesso por conta ainda precisa ser conectado a um serviço seguro de autenticação.</div>
+      <div class="field"><label for="loginEmail">Seu e-mail</label><input id="loginEmail" type="email" placeholder="voce@email.com" autocomplete="email" required></div>
+      <div class="field"><label for="loginPassword">Senha</label><input id="loginPassword" type="password" placeholder="Sua senha" autocomplete="current-password" required></div>
+      <label style="display:flex;gap:8px;align-items:center;color:#8a3657;font-weight:650"><input type="checkbox" onchange="toggleAuthPassword('loginPassword',this.checked)"> Mostrar senha</label>
+      <button class="auth-primary" type="submit">Entrar</button>
+      <button class="auth-secondary" type="button" onclick="showAuth('register')">Ainda não tenho conta · Criar conta</button>
+      <button class="auth-link" type="button" onclick="showAuth('recovery')">Esqueci minha senha</button>
+    </form>
+    <form id="authRegister" style="display:none;text-align:left">
+      <h1 style="text-align:center">Crie sua conta</h1>
+      <p class="auth-sub" style="text-align:center">Comece a organizar seus objetivos financeiros.</p>
+      <div class="auth-error" id="registerNotice">O cadastro real ainda precisa ser conectado a um serviço seguro de autenticação.</div>
+      <div class="field"><label for="registerName">Nome</label><input id="registerName" placeholder="Como quer ser chamada?" autocomplete="name" required></div>
+      <div class="field"><label for="registerPhone">Telefone com DDD (opcional)</label><input id="registerPhone" type="tel" placeholder="(00) 00000-0000" autocomplete="tel"></div>
+      <div class="field"><label for="registerEmail">Seu e-mail</label><input id="registerEmail" type="email" placeholder="voce@email.com" autocomplete="email" required></div>
+      <div class="field"><label for="registerPassword">Senha</label><input id="registerPassword" type="password" minlength="8" placeholder="Mínimo de 8 caracteres" autocomplete="new-password" required></div>
+      <label style="display:flex;gap:8px;align-items:center;color:#8a3657;font-weight:650"><input type="checkbox" onchange="toggleAuthPassword('registerPassword',this.checked)"> Mostrar senha</label>
+      <button class="auth-primary" type="submit">Criar minha conta</button>
+      <button class="auth-secondary" type="button" onclick="showAuth('login')">Já tenho conta · Entrar</button>
+    </form>
+    <form id="authRecovery" style="display:none;text-align:left">
+      <h1 style="text-align:center">Recuperar acesso</h1>
+      <p class="auth-sub" style="text-align:center">Informe seu e-mail para recuperar sua senha.</p>
+      <div class="auth-error" style="display:block">A recuperação será ativada quando o serviço de autenticação for conectado.</div>
+      <div class="field"><label for="recoveryEmail">Seu e-mail</label><input id="recoveryEmail" type="email" placeholder="voce@email.com" required></div>
+      <button class="auth-primary" type="submit">Enviar instruções</button>
+      <button class="auth-secondary" type="button" onclick="showAuth('login')">Voltar para entrar</button>
+    </form>
+    <p class="auth-note">Seus registros financeiros permanecem neste navegador nesta versão de demonstração.</p>
+  </div>
+</div>
+\n<div class="app" id="capitalApp" style="display:none"><aside class="sidebar" id="sidebar"><div class="brand"><div class="brandmark">MC</div><div><b>MEU CAPITAL</b><small>FINANÇAS INTELIGENTES</small></div></div><div class="navlabel">PAINEL</div><nav class="nav" id="nav">
 <button class="active" data-page="dashboard"><span class="ico">⌂</span>Visão geral</button><button data-page="transactions"><span class="ico">↕</span>Lançamentos</button><button data-page="calendar"><span class="ico">▦</span>Calendário</button>
 <div class="navlabel">PLANEJAMENTO</div><button data-page="goals"><span class="ico">♡</span>Cofrinho dos sonhos</button><button data-page="targets"><span class="ico">◎</span>Minhas metas</button><button data-page="challenge"><span class="ico">🐷</span>Desafio para juntar dinheiro</button><button data-page="limits"><span class="ico">◉</span>Limites de gastos</button><button data-page="debts"><span class="ico">↗</span>Plano para sair das dívidas</button>
 <div class="navlabel">COMPROMISSOS</div><button data-page="installments"><span class="ico">▤</span>Compras parceladas</button><button data-page="fixed"><span class="ico">⌁</span>Contas fixas</button><button data-page="bills"><span class="ico">☷</span>Contas a pagar</button>
@@ -82,6 +150,13 @@ function renderInstallments(){$('installmentTable').innerHTML=table(data.install
 function renderFixed(){$('fixedTable').innerHTML=table(data.fixed.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>Todo dia ${x.day}</td><td><button class="btn danger" onclick="del('fixed','${x.id}')">Excluir</button></td></tr>`),['Conta','Categoria','Valor mensal','Vencimento','Ação'],'Cadastre despesas que se repetem todos os meses.')}function renderBills(){$('billsTable').innerHTML=table(data.bills.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${fmtDate(x.date)}</td><td><span class="tag ${x.paid?'green':x.date<today()?'red':'gold'}">${x.paid?'Paga':x.date<today()?'Vencida':'Pendente'}</span></td><td><button class="btn ${x.paid?'outline':'soft'}" onclick="markBill('${x.id}')">${x.paid?'Desfazer':'Marcar paga'}</button> <button class="btn danger" onclick="del('bills','${x.id}')">Excluir</button></td></tr>`),['Conta','Categoria','Valor','Vencimento','Situação','Ação'],'Você ainda não cadastrou contas a pagar.')}function renderShopping(){$('shoppingList').innerHTML=data.shopping.length?`<div class="tablewrap"><table><thead><tr><th>Feito</th><th>Produto</th><th>Quantidade</th><th>Valor estimado</th><th></th></tr></thead><tbody>${data.shopping.map(x=>`<tr><td><input type="checkbox" ${x.done?'checked':''} onchange="markShop('${x.id}')"></td><td><strong style="${x.done?'text-decoration:line-through;color:#9c8992':''}">${esc(x.name)}</strong></td><td>${esc(x.qty)}</td><td>${money(x.amount)}</td><td><button class="btn danger" onclick="del('shopping','${x.id}')">Excluir</button></td></tr>`).join('')}</tbody></table></div><p class="small muted">Total estimado: <b>${money(data.shopping.filter(x=>!x.done).reduce((a,x)=>a+x.amount,0))}</b> · Itens pendentes</p>`:'<div class="empty"><b>Sua lista de compras começa aqui.</b>Adicione os itens que precisa comprar.'}
 function renderReports(){let t=txTotals(),balance=t.inc-t.exp;$('reportStats').innerHTML=[['Entradas',money(t.inc)],['Saídas',money(t.exp)],['Saldo',money(balance)],['Movimentações',data.transactions.filter(x=>inMonth(x.date)).length]].map(x=>`<div class="card"><div class="small muted">${x[0]}</div><div class="statvalue">${x[1]}</div></div>`).join('');let cats={};data.transactions.filter(x=>x.type==='expense'&&inMonth(x.date)).forEach(x=>cats[x.category]=(cats[x.category]||0)+x.amount);let total=Object.values(cats).reduce((a,b)=>a+b,0);$('reportBars').innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="barrow"><span>${esc(k)}</span><div class="bar"><i style="width:${total?v/total*100:0}%"></i></div><b>${money(v)}</b></div>`).join('')||'<div class="empty">Sem despesas neste mês.</div>';$('reportSummary').innerHTML=`<p>Receitas registradas: <b>${money(t.inc)}</b></p><p>Despesas registradas: <b>${money(t.exp)}</b></p><p>Resultado do mês: <b style="color:${balance>=0?'var(--green)':'var(--red)'}">${money(balance)}</b></p><p class="muted">Este relatório considera os lançamentos registrados no mês atual.</p>`}
 function renderPage(p){({dashboard:renderDashboard,transactions:renderTransactions,calendar:renderCalendar,goals:renderGoals,targets:renderTargets,challenge:renderChallenge,limits:renderLimits,debts:renderDebts,installments:renderInstallments,fixed:renderFixed,bills:renderBills,shopping:renderShopping,reports:renderReports,settings:()=>{$('profileName').value=data.profile||'';$('themeSelect').value=localStorage.getItem('meuCapitalTheme')||'navy'}})[p]?.()}function render(){ $('monthPill').textContent=monthName(new Date());$('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});let active=document.querySelector('.page.active')?.id.replace('page-','')||'dashboard';renderDashboard();renderPage(active)}function saveProfile(){data.profile=$('profileName').value;save();alert('Perfil salvo!')}function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-meu-capital.json';a.click();URL.revokeObjectURL(a.href)}function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);data={...fresh(),...d};save();alert('Backup importado com sucesso!')}catch{alert('Não foi possível ler esse arquivo.')}};r.readAsText(f)}function clearData(){if(confirm('Tem certeza? Todos os registros deste navegador serão apagados.')){data=fresh();save();go('dashboard')}}
-setTheme(localStorage.getItem('meuCapitalTheme')||'navy');render();
+
+function showAuth(which){['authWelcome','authLogin','authRegister','authRecovery'].forEach(id=>{let el=$(id);if(el)el.style.display='none'});let map={login:'authLogin',register:'authRegister',recovery:'authRecovery',welcome:'authWelcome'};$(map[which]||'authWelcome').style.display='block';$('authBack').style.visibility=which==='welcome'?'hidden':'visible';$('authBack').onclick=()=>showAuth('welcome')}
+function toggleAuthPassword(id,show){$(id).type=show?'text':'password'}
+function openDemo(){$('authShell').classList.remove('show');$('capitalApp').style.display='grid';render()}
+$('authLogin').addEventListener('submit',e=>{e.preventDefault();$('loginNotice').style.display='block';$('loginNotice').textContent='A tela está pronta, mas o login real ainda não está conectado. Use “Acessar demonstração” para abrir o painel.'});
+$('authRegister').addEventListener('submit',e=>{e.preventDefault();$('registerNotice').style.display='block';$('registerNotice').textContent='A interface de cadastro está pronta. Para criar contas reais com segurança, precisamos conectar um serviço de autenticação. Nenhuma senha foi armazenada.'});
+$('authRecovery').addEventListener('submit',e=>{e.preventDefault();alert('A recuperação de senha será ativada após conectar o serviço de autenticação.')});
+\nsetTheme(localStorage.getItem('meuCapitalTheme')||'navy');render();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
 </script></body></html>
