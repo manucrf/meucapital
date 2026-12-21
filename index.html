@@ -23,25 +23,33 @@ body[data-theme="dark"] .nav button{color:#dce3ec}
 body[data-theme="dark"] .nav button:hover,body[data-theme="dark"] .nav button.active{background:#ffffff16;color:#fff}
 body[data-theme="dark"] .brand small,body[data-theme="dark"] .navlabel{color:#d7b66d}
 
-/* Telas de acesso MEU CAPITAL */
-.auth-shell{min-height:100vh;display:none;align-items:center;justify-content:center;padding:28px 16px;background:radial-gradient(circle at 85% 10%,#f8dce8,transparent 38%),linear-gradient(145deg,#fff9fb,#f6eaf0)}
-.auth-shell.show{display:flex;position:relative;z-index:9999;pointer-events:auto;isolation:isolate}.auth-shell.show .auth-card,.auth-shell.show button{pointer-events:auto;position:relative;z-index:10000}.auth-shell.show button{cursor:pointer;touch-action:manipulation}
-.auth-card{width:min(560px,100%);background:#fff;border:1px solid #ead7e0;border-radius:30px;padding:clamp(24px,5vw,42px);box-shadow:0 18px 60px #5c153012;text-align:center}
-.auth-logo{display:inline-grid;place-items:center;width:76px;height:76px;border-radius:24px;background:linear-gradient(145deg,#650d32,#a51c58);color:#fff;font:800 36px Georgia;margin:10px auto 18px;box-shadow:0 10px 25px #650d3230}
-.auth-card h1{font:clamp(34px,7vw,46px) Georgia;color:#4a2c3d;margin:10px 0}
-.auth-sub{color:#8b7581;font-size:15px;margin:0 auto 28px;max-width:440px}
-.auth-card .field{text-align:left;margin-bottom:17px}
-.auth-card .field label{font-size:14px;color:#765d6b}
-.auth-card .field input{font-size:16px;padding:16px;border:1.5px solid #e4d0da;border-radius:15px;background:#fffcfd;min-height:58px}
-.auth-primary,.auth-secondary{width:100%;padding:17px 14px;border:0;border-radius:15px;font-weight:750;font-size:16px;margin-top:12px}
-.auth-primary{background:#781d48;color:#fff}
-.auth-secondary{background:#f7eef2;color:#75475d}
-.auth-back{display:block;margin:0 auto 8px auto;background:none;border:0;color:#91415f;font-weight:750}
-.auth-note{margin:26px 0 0;color:#a18c97;font-size:12px}
-.auth-link{background:none;border:0;color:#8a3657;font-weight:750;padding:8px}
-.auth-demo{font-size:12px;color:#806b77;margin-top:18px}
-.auth-error{display:none;background:#fff4e8;color:#80551b;border:1px solid #f1dfbf;padding:12px;border-radius:12px;text-align:left;font-size:13px;margin:14px 0}
-@media(max-width:520px){.auth-shell{padding:18px 12px}.auth-card{border-radius:25px;padding:24px 20px}.auth-logo{width:68px;height:68px}}
+/* Telas de acesso MEU CAPITAL — visual inspirado na referência */
+.auth-shell{min-height:100vh;display:none;align-items:center;justify-content:center;padding:28px 16px;background:#f3f5f1}
+.auth-shell.show{display:flex;position:relative;z-index:9999;pointer-events:auto;isolation:isolate}
+.auth-shell.show .auth-card,.auth-shell.show button{pointer-events:auto;position:relative;z-index:10000}
+.auth-shell.show button{cursor:pointer;touch-action:manipulation}
+.auth-card{width:min(770px,100%);background:#fff;border:0;border-radius:34px;padding:clamp(25px,5vw,46px);box-shadow:0 8px 25px #193b2410;text-align:left}
+.auth-logo{display:none}
+.auth-card>div[style*="font-weight:850"]{font-size:26px!important;letter-spacing:-.7px!important;color:#2f5b40!important;margin:0 0 26px!important;text-align:left}
+.auth-card h1{font:700 clamp(30px,5vw,40px)/1.15 Inter,ui-sans-serif,system-ui,sans-serif;color:#17291e;margin:8px 0 8px}
+.auth-sub{color:#657267;font-size:16px;margin:0 0 28px;max-width:500px}
+.auth-card .field{text-align:left;margin-bottom:18px}
+.auth-card .field label{font-size:15px;color:#243b2d;font-weight:600}
+.auth-card .field input{font-size:16px;padding:17px 18px;border:1px solid #e1e7df;border-radius:18px;background:#e9ede7;min-height:60px;color:#17291e}
+.auth-card .field input:focus{border-color:#477b58;box-shadow:0 0 0 3px #477b581c;background:#fff}
+.auth-primary,.auth-secondary{width:100%;padding:17px 14px;border:0;border-radius:999px;font-weight:650;font-size:16px;margin-top:13px;min-height:58px}
+.auth-primary{background:#2f5b40;color:#fff}
+.auth-primary:hover{background:#254b34}
+.auth-secondary{background:#f0f3ef;color:#2f5b40}
+.auth-back{display:block;margin:0 0 18px auto;background:none;border:0;color:#2f5b40;font-weight:700}
+.auth-note{margin:26px 0 0;color:#879187;font-size:12px;text-align:center}
+.auth-link{background:none;border:0;color:#2f5b40;font-weight:700;padding:10px}
+.auth-demo{font-size:13px;color:#78847a;margin-top:22px}
+.auth-error{display:none;background:#fff6e8;color:#80551b;border:1px solid #f1dfbf;padding:13px;border-radius:14px;text-align:left;font-size:13px;margin:14px 0}
+.auth-card form>h1,.auth-card form>.auth-sub{text-align:left!important}
+.auth-card form>label{color:#526557!important}
+.auth-card input[type=checkbox]{accent-color:#2f5b40;width:19px;height:19px}
+@media(max-width:520px){.auth-shell{padding:14px 10px}.auth-card{border-radius:28px;padding:25px 20px}.auth-card>div[style*="font-weight:850"]{font-size:23px!important;margin-bottom:23px!important}.auth-card h1{font-size:32px}.auth-sub{font-size:15px}}
 </style></head><body>
 
 <div class="auth-shell show" id="authShell">
