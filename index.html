@@ -25,7 +25,7 @@ body[data-theme="dark"] .brand small,body[data-theme="dark"] .navlabel{color:#d7
 
 /* Telas de acesso MEU CAPITAL */
 .auth-shell{min-height:100vh;display:none;align-items:center;justify-content:center;padding:28px 16px;background:radial-gradient(circle at 85% 10%,#f8dce8,transparent 38%),linear-gradient(145deg,#fff9fb,#f6eaf0)}
-.auth-shell.show{display:flex;position:relative;z-index:9999;pointer-events:auto}
+.auth-shell.show{display:flex;position:relative;z-index:9999;pointer-events:auto;isolation:isolate}.auth-shell.show .auth-card,.auth-shell.show button{pointer-events:auto;position:relative;z-index:10000}.auth-shell.show button{cursor:pointer;touch-action:manipulation}
 .auth-card{width:min(560px,100%);background:#fff;border:1px solid #ead7e0;border-radius:30px;padding:clamp(24px,5vw,42px);box-shadow:0 18px 60px #5c153012;text-align:center}
 .auth-logo{display:inline-grid;place-items:center;width:76px;height:76px;border-radius:24px;background:linear-gradient(145deg,#650d32,#a51c58);color:#fff;font:800 36px Georgia;margin:10px auto 18px;box-shadow:0 10px 25px #650d3230}
 .auth-card h1{font:clamp(34px,7vw,46px) Georgia;color:#4a2c3d;margin:10px 0}
@@ -46,16 +46,16 @@ body[data-theme="dark"] .brand small,body[data-theme="dark"] .navlabel{color:#d7
 
 <div class="auth-shell show" id="authShell">
   <div class="auth-card">
-    <button class="auth-back" id="authBack" style="visibility:hidden">Voltar</button>
+    <button class="auth-back" id="authBack" type="button" onclick="showAuth(&quot;welcome&quot;)" style="visibility:hidden">Voltar</button>
     <div class="auth-logo">MC</div>
     <div style="font-weight:850;letter-spacing:1.4px;color:#781d48">MEU CAPITAL</div>
     <div id="authWelcome">
       <h1>Seu dinheiro, suas escolhas.</h1>
       <p class="auth-sub">Organize suas finanças e acompanhe seus objetivos em um só lugar.</p>
-      <button class="auth-primary" id="welcomeLogin" type="button">Entrar</button>
-      <button class="auth-secondary" id="welcomeRegister" type="button">Criar conta grátis</button>
+      <button class="auth-primary" id="welcomeLogin" type="button" onclick="showAuth(&quot;login&quot;)">Entrar</button>
+      <button class="auth-secondary" id="welcomeRegister" type="button" onclick="showAuth(&quot;register&quot;)">Criar conta grátis</button>
       <p class="auth-demo">Conheça o painel antes de configurar o acesso.</p>
-      <button class="auth-link" id="welcomeDemo" type="button">Acessar demonstração</button>
+      <button class="auth-link" id="welcomeDemo" type="button" onclick="openDemo()">Acessar demonstração</button>
     </div>
     <form id="authLogin" style="display:none;text-align:left">
       <h1 style="text-align:center">Entre na sua conta</h1>
