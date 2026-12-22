@@ -1,4 +1,4 @@
-const CACHE='meu-capital-v14';
+const CACHE='meu-capital-v15';
 const APP_SCOPE=new URL(self.registration.scope);
 const APP_FILES=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 
