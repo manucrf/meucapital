@@ -1,66 +1,60 @@
-# MEU CAPITAL 2.0 — Fase 1: validação antes da publicação
+# MEU CAPITAL 2.0 — estrutura segura desde o início
 
-## Regra de segurança
+## Objetivo
 
-Não mesclar esta branch na branch principal nem ativar a publicação até que os testes abaixo sejam concluídos. As alterações desta branch não executam migração automática no banco Supabase.
+Esta fase prepara o aplicativo para receber os primeiros usuários sem compartilhar dados financeiros entre contas. Foi informado que ainda não existem usuários nem dados importantes no Supabase; portanto, o foco é criar uma estrutura inicial segura, não migrar dados antigos.
 
-## Pré-requisitos
+## Alterações no aplicativo
 
-1. Confirmar acesso administrativo ao projeto Supabase correto.
-2. Fazer exportação/backup do banco pelo Supabase antes de qualquer mudança.
-3. Executar manualmente `supabase/migrations/20261222_backup_preventivo.sql` no SQL Editor.
-4. Conferir se `source_rows` e `backup_rows` são iguais e registrar a contagem.
-5. Confirmar que RLS está habilitado e que as políticas permitem acesso somente ao próprio `auth.uid()`.
-6. Não apagar, truncar, renomear ou substituir a tabela `public.user_financial_data`.
+- O modo demonstração usa armazenamento local separado e não sincroniza com o Supabase.
+- Os dados de uma conta autenticada ficam em uma chave local namespaced pelo ID do usuário.
+- Uma conta nova recebe uma estrutura financeira vazia; dados genéricos antigos do navegador não são importados para a conta.
+- O payload vindo do Supabase, do modo demonstração ou de um arquivo de backup passa por validação estrutural antes de ser usado.
+- Antes de gravar, o aplicativo confirma que a sessão autenticada ainda pertence ao usuário associado ao snapshot.
+- A gravação em nuvem usa o ID do usuário como chave de conflito. As políticas RLS são a barreira real de autorização; o filtro no frontend não é tratado como segurança.
 
-## Testes de preservação
+## Estrutura Supabase
 
-- Entrar com uma conta já existente e confirmar que o payload carregado é idêntico ao da linha dessa conta.
-- Entrar com outra conta no mesmo navegador e confirmar que nenhum dado da primeira conta aparece.
-- Confirmar que a chave local da conta é namespaced por user_id.
-- Confirmar que o modo demonstração usa armazenamento separado.
-- Confirmar que dados locais legados sem vínculo de usuário não são enviados automaticamente à nuvem.
-- Confirmar que o arquivo legado `meuCapitalData` continua preservado para eventual migração manual.
+Arquivo: `supabase/migrations/20261222_backup_preventivo.sql`
 
-## Testes de escrita e sincronização
+O conteúdo foi substituído por uma migração inicial idempotente que:
+- cria `public.user_financial_data` com uma linha por usuário;
+- vincula `user_id` a `auth.users(id)` com exclusão em cascata quando uma conta Auth é removida;
+- exige payload JSON do tipo objeto;
+- habilita e força RLS;
+- concede operações somente ao papel `authenticated`;
+- cria políticas separadas para SELECT, INSERT, UPDATE e DELETE, sempre exigindo `auth.uid() = user_id`;
+- atualiza `updated_at` no servidor.
 
-- Criar um lançamento de teste em conta de homologação.
-- Confirmar salvamento local imediato.
-- Confirmar atualização da linha da conta correta em `user_financial_data`.
-- Desconectar a rede antes do salvamento e verificar que o status indica pendência/falha sem remover o registro local.
-- Reconectar e confirmar a sincronização.
-- Trocar de conta logo após salvar e confirmar que o snapshot pendente não é gravado na conta seguinte.
-- Não usar contas com dados financeiros reais para simular exclusão ou importação.
+A migração não cria usuários, não contém dados pessoais e não usa chave administrativa. Execute-a manualmente no SQL Editor do projeto Supabase. A execução real ainda não foi feita por esta revisão.
 
-## Testes de backup
+## Verificações após executar o SQL
 
-- Exportar um backup JSON e validar que contém `format`, `version`, `exportedAt` e `data`.
-- Importar um arquivo inválido e confirmar que nada muda.
-- Importar backup válido em uma conta de homologação e conferir os totais.
-- Antes de testar limpeza, confirmar que o snapshot local pré-limpeza foi criado.
-- Não testar a limpeza em contas com dados reais.
+1. A primeira consulta deve retornar `rls_enabled = true` e `rls_forced = true`.
+2. A lista de políticas deve mostrar as quatro operações e todas devem restringir o acesso ao próprio `auth.uid()`.
+3. A contagem inicial deve ser zero se nenhuma conta já tiver criado dados financeiros.
+4. Não exponha nem compartilhe a chave `service_role`. A chave publishable/anon usada no frontend não substitui RLS.
+5. Nas configurações de Auth, mantenha confirmação de e-mail habilitada e configure URLs de redirecionamento apenas para os domínios usados pelo app.
 
-## Testes de cache/PWA
+## Testes obrigatórios antes de publicar
 
-- Instalar a versão de homologação.
-- Publicar apenas em ambiente de teste ou usar a branch de prévia.
-- Confirmar que o Service Worker usa `meu-capital-v14`.
-- Confirmar que só caches com prefixo `meu-capital-` são removidos.
-- Confirmar que requisições para Supabase/CDN não são interceptadas.
-- Testar atualização online e fallback offline.
-- Confirmar que uma resposta HTTP malsucedida não substitui o cache válido.
+- Criar duas contas de teste diferentes.
+- Em cada conta, criar um lançamento com descrição claramente diferente.
+- Confirmar que cada conta só enxerga seu próprio registro, inclusive alternando contas no mesmo navegador.
+- Tentar consultar/alterar a linha de outra conta pela API autenticada: a operação deve ser bloqueada pela RLS.
+- Testar o modo demonstração e confirmar que seus dados não aparecem em nenhuma conta.
+- Testar cadastro com confirmação de e-mail, login, logout, recuperação e alteração de senha.
+- Testar sincronização offline/online e alternância de conta durante uma gravação.
+- Testar importação de backup válido e inválido.
+- Testar exclusão somente com contas descartáveis, depois de validar exportação.
 
-## Critérios para aprovação
+## Estado desta fase
 
-A Fase 1 só pode ser aprovada quando:
-- os registros existentes forem preservados;
-- não houver mistura de dados entre usuários;
-- os testes de autenticação passarem;
-- os testes de sincronização passarem;
-- o backup for verificável;
-- o Service Worker atualizar sem afetar outros caches;
-- a interface mantiver a identidade vinho/rosa do MEU CAPITAL.
+- As alterações estão em branch separada, sem mesclar na `main`.
+- A sintaxe dos scripts pode ser validada localmente, mas ainda é necessário testar no navegador e no projeto Supabase.
+- A migração SQL está preparada, mas não foi executada.
+- Não há confirmação de que as políticas estejam ativas no projeto até que o SQL seja executado e as consultas de verificação sejam conferidas.
 
-## Limitações desta revisão
+## Critério de liberação
 
-A validação de sintaxe JavaScript foi feita para os scripts alterados. Não foi executado teste de ponta a ponta no navegador nem acesso administrativo ao Supabase. A integridade real dos registros e as políticas ativas precisam ser verificadas no projeto Supabase antes da publicação.
+Não publicar para usuários reais até concluir a migração, verificar RLS e passar os testes com duas contas independentes. A segurança não deve depender de esconder botões ou filtrar registros apenas no JavaScript: o banco precisa negar acesso cruzado.
