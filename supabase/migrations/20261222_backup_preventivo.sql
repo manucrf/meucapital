@@ -1,39 +1,64 @@
--- MEU CAPITAL — backup preventivo não destrutivo
--- Execute manualmente no SQL Editor do Supabase, somente após revisar este arquivo.
--- Este script NÃO altera nem apaga public.user_financial_data.
--- Cada execução adiciona uma nova fotografia dos registros existentes.
+-- MEU CAPITAL — estrutura inicial segura de dados financeiros
+-- Execute no SQL Editor do projeto Supabase antes de habilitar cadastros reais.
+-- Não contém dados de usuário e não usa service_role.
+-- A tabela guarda uma única linha por usuário autenticado.
 
-do $$
-begin
-  if to_regclass('public.user_financial_data') is null then
-    raise exception 'Tabela public.user_financial_data não encontrada. Nenhuma alteração foi realizada.';
-  end if;
-end $$;
+begin;
 
-create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
-
-create table if not exists private.meu_capital_backup_20261222 (
-  backup_id bigint generated always as identity primary key,
-  backed_up_at timestamptz not null default now(),
-  user_id uuid not null,
-  payload jsonb not null,
-  source_updated_at timestamptz
+create table if not exists public.user_financial_data (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  payload jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  constraint user_financial_data_payload_is_object
+    check (jsonb_typeof(payload) = 'object')
 );
 
-revoke all on table private.meu_capital_backup_20261222 from public, anon, authenticated;
+alter table public.user_financial_data enable row level security;
+alter table public.user_financial_data force row level security;
 
-insert into private.meu_capital_backup_20261222 (user_id, payload, source_updated_at)
-select user_id, payload, updated_at
-from public.user_financial_data;
+revoke all on table public.user_financial_data from public, anon, authenticated;
+grant select, insert, update, delete on table public.user_financial_data to authenticated;
 
--- Verificação: compare estes totais com a tabela de origem.
-select
-  (select count(*) from public.user_financial_data) as source_rows,
-  (select count(*) from private.meu_capital_backup_20261222) as backup_rows,
-  (select count(distinct user_id) from private.meu_capital_backup_20261222) as backed_up_users;
+drop policy if exists "Users can read their own financial data" on public.user_financial_data;
+create policy "Users can read their own financial data"
+  on public.user_financial_data for select to authenticated
+  using ((select auth.uid()) = user_id);
 
--- Verificação de RLS e políticas existentes (consulta somente leitura).
+drop policy if exists "Users can create their own financial data" on public.user_financial_data;
+create policy "Users can create their own financial data"
+  on public.user_financial_data for insert to authenticated
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can update their own financial data" on public.user_financial_data;
+create policy "Users can update their own financial data"
+  on public.user_financial_data for update to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can delete their own financial data" on public.user_financial_data;
+create policy "Users can delete their own financial data"
+  on public.user_financial_data for delete to authenticated
+  using ((select auth.uid()) = user_id);
+
+create or replace function public.meu_capital_set_updated_at()
+returns trigger
+language plpgsql
+set search_path = pg_catalog
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists meu_capital_set_updated_at on public.user_financial_data;
+create trigger meu_capital_set_updated_at
+  before update on public.user_financial_data
+  for each row execute function public.meu_capital_set_updated_at();
+
+commit;
+
+-- Verificação pós-execução (somente leitura):
 select
   c.relrowsecurity as rls_enabled,
   c.relforcerowsecurity as rls_forced
@@ -45,3 +70,6 @@ select policyname, cmd, roles, qual, with_check
 from pg_policies
 where schemaname = 'public' and tablename = 'user_financial_data'
 order by policyname;
+
+select count(*) as financial_rows
+from public.user_financial_data;
