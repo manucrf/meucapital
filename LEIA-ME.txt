@@ -1,8 +1,35 @@
 MEU CAPITAL — Finanças inteligentes
 Conecte-se aos seus objetivos.
 
-Como usar: abra index.html no navegador ou publique a pasta em um serviço de hospedagem HTTPS para instalar como aplicativo.
+Projeto publicado no GitHub Pages e preparado para uso como PWA.
 
-Personalização: entre em Configurações > Aparência e tema e escolha Azul-marinho e dourado, Rosa e vinho, Verde e branco, Modo escuro ou Clássico. A escolha é salva neste navegador.
+TECNOLOGIA
+- HTML, CSS e JavaScript.
+- Supabase Auth e PostgreSQL para autenticação e sincronização.
+- Service Worker para cache e experiência offline.
 
-Os dados financeiros são armazenados localmente no navegador deste aparelho. Exporte backups regularmente. Para sincronização entre dispositivos, será necessário adicionar um serviço de armazenamento online.
+DADOS E SEGURANÇA
+- Os dados financeiros sincronizados ficam em public.user_financial_data, no campo payload, vinculados ao user_id.
+- A tabela deve manter Row Level Security (RLS) habilitado e políticas que limitem SELECT, INSERT e UPDATE ao próprio auth.uid().
+- A versão atualizada separa o armazenamento local por usuário e mantém a demonstração em uma chave independente.
+- Dados locais antigos sem identificação de conta não são enviados automaticamente para uma conta. Eles permanecem preservados para conferência e migração manual.
+- Antes de qualquer migração, exporte os dados e faça uma cópia de segurança do banco.
+- Não execute alterações destrutivas nem substitua payloads existentes sem validar a cópia.
+
+BACKUP E RESTAURAÇÃO
+- Use Configurações para exportar o backup JSON.
+- Guarde o arquivo em local seguro.
+- A importação valida a estrutura e cria uma cópia local dos dados atuais antes de substituir o conteúdo.
+- A limpeza de dados exige confirmação adicional para contas autenticadas e cria um snapshot local antes da operação.
+
+SINCRONIZAÇÃO
+- A interface indica salvamento, sincronização e falha.
+- Se a conexão cair, os dados permanecem no armazenamento local do usuário e a sincronização poderá ser retomada quando a conexão voltar.
+- Verifique a indicação de sincronização antes de sair ou fechar o navegador.
+
+TEMAS
+Em Configurações > Aparência e tema, escolha Azul-marinho e dourado, Rosa e vinho, Verde e branco, Modo escuro ou Clássico.
+
+PUBLICAÇÃO
+- A branch audit/fase-1-preservacao-dados contém as correções propostas para revisão.
+- Não mescle na branch principal nem publique antes de concluir os testes de autenticação, isolamento, backup, sincronização e cache.
