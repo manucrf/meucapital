@@ -15,7 +15,7 @@ Esta fase prepara o aplicativo para receber os primeiros usuários sem compartil
 
 ## Estrutura Supabase
 
-Arquivo: `supabase/migrations/20261222_backup_preventivo.sql`
+Arquivo: `supabase/migrations/20261222_initial_secure_schema.sql`
 
 O conteúdo foi substituído por uma migração inicial idempotente que:
 - cria `public.user_financial_data` com uma linha por usuário;
